@@ -1,0 +1,24 @@
+#!/bin/sh
+# Git pre-push hook to prevent pushing directly to main/master branches.
+# Forces developers to create pull requests/code reviews before merging.
+
+protected_branches="main master"
+current_branch=$(git symbolic-ref HEAD | sed -e 's,.*/,,')
+
+while read local_ref local_sha remote_ref remote_sha
+do
+    for protected in $protected_branches; do
+        if [ "$remote_ref" = "refs/heads/$protected" ]; then
+            echo ""
+            echo "=============================================================="
+            echo "❌ PUSH BLOCKED: Direct push to '$protected' is disabled."
+            echo " Please push your code to a feature branch and send it for review."
+            echo " You can use GitHub CLI (e.g., 'gh pr create') or 'ghreview'."
+            echo "=============================================================="
+            echo ""
+            exit 1
+        fi
+    done
+done
+
+exit 0
